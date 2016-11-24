@@ -94,6 +94,7 @@ public void runFromConfig(QuorumPeerConfig config) throws IOException {
 
 #### 具体启动流程
 > 选举算法见。。。
+
 ```java
 
     @Override
