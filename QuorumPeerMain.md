@@ -1,6 +1,15 @@
 Welcome to the zookeeper-main wiki!
 ### QuorumPeerMain
-* 集群启动入口
+1. Zookeeper的主类是QuorumPeerMain，启动时读取zoo.cfg配置文件，如果没有配置server列表，则单机模式启动否则按照集群模式启动。
+2. 根据配置初始化quorumPeer对象，并启动quorumPeer线程
+   1. 读取保存在磁盘上的数据，包括db的snapshot和txnlog
+   2. 启动cnxnFactory，这里主要启动一个server，用来接收client的请求，绑定在配置文件中的clientPort端口
+   3. 启动leader选举过程，因为server刚启动时时存在LOOKING状态，需要发起一次选举过程来获取Leader
+   4. 启动quorumPeer的主线程run，根据当前节点的状态来启动不同的流程
+      * 如果是Looking状态，则调用FastLeaderElection.lookForLeader来发起选举流程
+      * 如果是OBSERVING状态，则开始Observer流程
+      * 如果是FOLLOWING状态，则开始Follower流程
+      * 如果是LEADING状态，则开始Leader流程
 
 #### 读取zoo.cfg配置文件
 ```java
