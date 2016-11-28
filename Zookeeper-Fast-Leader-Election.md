@@ -50,9 +50,48 @@ QuorumCnxManager:初始化QuorumCnxManager，管理选举中和其他server的�
 
 #### org.apache.zookeeper.server.quorum.FastLeaderElection
 > FastLeaderElection : Implementation of leader election using TCP. It uses an object of the class QuorumCnxManager to manage connections.
+      
 #####  FastLeaderElection内部类：
 * Notification
 * ToSend
 * Messenger
   * WorkerReceiver extends ZooKeeperThread 
   * WorkerSender extends ZooKeeperThread  
+      
+FastLeaderElection继承Election实例化如下两个方法
+
+```java
+
+    /**
+     * 开始新的一轮Leader选举。当QuorumPeer修改状态为LOOKING时,这个方法被调用。
+     * 它向所有的节点进行广播
+     *
+     * @return
+     * @throws InterruptedException
+     */
+    @Override
+    public Vote lookForLeader() throws InterruptedException {
+        return null;
+    }
+
+    @Override
+    public void shutdown() {
+
+    }
+
+```
+
+
+#### 其他节点的投票和本身的投票比较
+We return true if one of the following three cases hold:
+
+1. New epoch is higher
+2. New epoch is the same as current epoch, but new zxid is higher
+3. New epoch is the same as current epoch, new zxid is the same as current zxid, but server id is higher.
+
+```java
+return ((newEpoch > curEpoch) || 
+                ((newEpoch == curEpoch) &&
+                ((newZxid > curZxid) || ((newZxid == curZxid) && (newId > curId)))));
+
+```
