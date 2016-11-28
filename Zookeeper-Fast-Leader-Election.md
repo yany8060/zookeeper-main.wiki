@@ -65,7 +65,7 @@ FastLeaderElection继承Election实例化如下两个方法
     /**
      * 开始新的一轮Leader选举。当QuorumPeer修改状态为LOOKING时,这个方法被调用。
      * 它向所有的节点进行广播
-     *
+     * 详细过程见代码注释
      * @return
      * @throws InterruptedException
      */
